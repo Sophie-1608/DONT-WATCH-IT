@@ -1,0 +1,408 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>L'arbre d'acajou</title>
+<meta name="claude:search" content="Un arbre d'acajou en pixel art, animé, qui garde un mot doux pour chaque jour de 2027. On touche la branche d'un mois pour voir ses feuilles, on ouvre un seul nouveau mot par jour et on relit ceux déjà ouverts. Scène de nuit avec neige, pétales, lucioles ou feuilles qui tombent selon la saison. Ressemble à un calendrier de l'avent en lettres d'amour.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+/* Concept: one committed night scene. A pixel tree centred on the page, each month branch opens onto a calendar of leaves. */
+:root{
+  --night:#0b1024; --night-2:#161a3d; --night-3:#232656;
+  --bark:#7a3320; --bark-d:#4a1e14; --bark-hi:#9b4a2c;
+  --leaf:#3fa468; --leaf-hi:#8fe0a6; --leaf-d:#1b5a38;
+  --amber:#e8a94a; --amber-hi:#f7d58a; --amber-d:#8a4a1c;
+  --paper:#f4e8d0; --ink:#3a2418; --mute:#a3abd1;
+  --f-pix:'Pixelify Sans','Courier New',monospace;
+  --f-body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+html,body{min-height:100%}
+body{
+  background-color:var(--night);
+  background-image:linear-gradient(180deg,#0b1024 0%,#171a42 55%,#2a1b40 100%);
+  background-attachment:fixed;
+  color:var(--paper);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-block:20px 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;pointer-events:none}
+.page{position:relative;z-index:1;max-width:560px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-pix);font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,8vw,38px);line-height:1.05;color:var(--amber);text-shadow:3px 3px 0 #000}
+.sub{margin:8px 0 0;color:var(--mute);font-size:16px;max-width:42ch}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber-hi);outline-offset:2px}
+
+.btn{font:600 15px var(--f-pix);background:var(--night-3);color:var(--paper);border:2px solid var(--bark-hi);padding:8px 12px;cursor:pointer;box-shadow:3px 3px 0 #000;letter-spacing:.02em}
+.btn:hover{background:#2e3270}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.btn.pri{background:var(--amber);color:#2a1408;border-color:var(--amber-hi)}
+.btn.pri:hover{background:var(--amber-hi)}
+.btn[hidden]{display:none}
+
+/* Tree */
+.stage{position:relative;margin:18px auto 0;border:4px solid var(--bark-d);box-shadow:0 0 0 4px #1d0b07,0 14px 40px rgba(0,0,0,.55);line-height:0;width:fit-content}
+#tree{display:block;image-rendering:pixelated}
+.pin{position:absolute;transform:translate(-50%,-50%);background:transparent;border:0;padding:0;cursor:pointer}
+.pin .lab{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 12px/1.2 var(--f-pix);letter-spacing:.06em;color:var(--paper);background:rgba(11,16,36,.82);padding:2px 5px;border:1px solid rgba(244,232,208,.35);white-space:nowrap}
+.pin:hover .lab,.pin:focus-visible .lab{background:var(--amber);color:#2a1408;border-color:var(--amber-hi)}
+.pin[data-attn] .lab{color:var(--leaf-hi);border-color:var(--leaf-hi)}
+.pin[data-attn] .lab::before{content:"✦ "}
+.hint{text-align:center;color:var(--mute);font-size:14px;margin:14px 0 0}
+
+/* Month view */
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mtitle{margin:18px 0 2px;font-size:clamp(26px,7vw,34px);color:var(--amber);text-shadow:3px 3px 0 #000;text-transform:capitalize}
+.mtitle:focus{outline:none}
+.count{color:var(--mute);margin:0 0 18px}
+.cal{position:relative;margin:0 0 0 18px}
+.cal::before{content:"";position:absolute;left:-18px;top:-6px;bottom:-6px;width:10px;background:var(--bark);border-left:3px solid var(--bark-hi);border-right:3px solid var(--bark-d)}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font:600 12px var(--f-pix);color:var(--mute);text-align:center;margin:0 0 4px 18px;letter-spacing:.08em}
+.week{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:7px 0}
+.week::before{content:"";position:absolute;left:-10px;right:0;top:50%;height:5px;margin-top:-2px;background:var(--bark);border-top:2px solid var(--bark-hi);border-bottom:2px solid var(--bark-d)}
+.day{position:relative;z-index:1;width:100%;aspect-ratio:13/10;border:0;padding:0;background:center/100% 100% no-repeat;image-rendering:pixelated;font:700 14px var(--f-pix);cursor:pointer;color:#0c2a1a;min-width:0}
+.day[data-s="read"]{background-image:var(--img-amber);color:#3a1d0c}
+.day[data-s="future"]{background-image:var(--img-bud);color:#8fa3b8;cursor:default}
+.day[data-s="today"],.day[data-s="pending"]{background-image:var(--img-green)}
+.day[data-glow]{animation:glow 1.8s ease-in-out infinite}
+.day[data-sp]::after{content:"✦";position:absolute;top:-5px;right:-1px;font-size:13px;line-height:1;color:var(--amber-hi);text-shadow:0 0 3px #000,0 0 6px #000}
+.day:hover:not([data-s="future"]){filter:brightness(1.15)}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 2px #8fe0a6)}50%{filter:drop-shadow(0 0 9px #c8ffd9)}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:22px 0 0;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:26px;height:20px;background:center/100% 100% no-repeat;image-rendering:pixelated}
+
+/* Letter */
+.veil{position:fixed;inset:0;z-index:50;background:rgba(5,7,20,.8);display:grid;place-items:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.note{background:var(--paper);color:var(--ink);max-width:460px;width:100%;max-height:100%;overflow:auto;border:4px solid var(--bark-d);box-shadow:0 0 0 4px var(--bark),7px 7px 0 4px #000;padding:22px 22px 18px;animation:unfold .4s steps(7) both}
+.nd{margin:0 0 6px;font:600 13px var(--f-pix);letter-spacing:.1em;text-transform:uppercase;color:var(--bark)}
+.nt{font-size:22px;line-height:1.15;color:var(--bark-d);margin:0 0 12px}
+.nt:empty{display:none}
+.nb{margin:0;font-size:18px;line-height:1.65;white-space:pre-line}
+.nact{display:flex;justify-content:flex-end;gap:12px;margin-top:20px;flex-wrap:wrap}
+.note .btn{background:#e6d2a8;color:var(--ink);border-color:var(--bark);box-shadow:3px 3px 0 var(--bark-d)}
+.note .btn.pri{background:var(--bark);color:var(--paper);border-color:var(--bark-d)}
+@keyframes unfold{from{transform:scale(.6,.2);opacity:0}to{transform:none;opacity:1}}
+
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;max-width:min(92vw,420px);background:var(--night-3);border:2px solid var(--amber);color:var(--paper);padding:10px 14px;font-size:15px;box-shadow:4px 4px 0 #000;text-align:center}
+
+.sync{margin:34px 0 0;color:var(--mute);font-size:14px}
+.sync summary{cursor:pointer;font-family:var(--f-pix);font-size:14px}
+.sync p{margin:10px 0}
+.sync .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.sync input{flex:1;min-width:0;font:14px var(--f-body);padding:8px;background:var(--night);color:var(--paper);border:2px solid var(--bark)}
+.prev{background:var(--night-3);border:2px dashed var(--amber);padding:10px;margin:0 0 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+
+@media (prefers-reduced-motion:reduce){.day[data-glow],.note{animation:none}}
+</style>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="page">
+  <div class="prev" id="prev" hidden>
+    <span>Mode essai · date simulée : <b id="pd"></b></span>
+    <button class="btn" id="pNext" type="button">Jour suivant</button>
+    <button class="btn" id="pReset" type="button">Remise à zéro</button>
+  </div>
+
+  <header>
+    <h1>L'arbre d'acajou</h1>
+    <p class="sub" id="sub"></p>
+  </header>
+
+  <section id="treeView" aria-label="L'arbre de l'année 2027">
+    <div class="stage" id="stage"><canvas id="tree" aria-hidden="true"></canvas></div>
+    <p class="hint">Touche une branche pour voir ses feuilles.</p>
+  </section>
+
+  <section id="monthView" hidden>
+    <div class="mhead">
+      <button class="btn" id="back" type="button">← L'arbre</button>
+      <span>
+        <button class="btn" id="prevM" type="button"></button>
+        <button class="btn" id="nextM" type="button"></button>
+      </span>
+    </div>
+    <h2 class="mtitle" id="mTitle" tabindex="-1"></h2>
+    <p class="count" id="mCount"></p>
+    <div class="dow" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="cal" id="cal"></div>
+    <div class="legend" aria-hidden="true">
+      <span><i data-k="green"></i>à ouvrir</span>
+      <span><i data-k="amber"></i>déjà lu</span>
+      <span><i data-k="bud"></i>pas encore</span>
+      <span>✦ jour à part</span>
+    </div>
+  </section>
+
+  <details class="sync">
+    <summary>Changer d'appareil ?</summary>
+    <p>Ton arbre se souvient de ce que tu as ouvert sur cet appareil. Pour le retrouver ailleurs, copie ce code ici, puis colle-le sur l'autre appareil.</p>
+    <div class="row"><button class="btn" id="copyCode" type="button">Copier mon code</button></div>
+    <div class="row">
+      <input id="codeIn" type="text" placeholder="Colle ici le code de l'autre appareil" autocomplete="off" spellcheck="false" aria-label="Code de l'autre appareil">
+      <button class="btn" id="importCode" type="button">Importer</button>
+    </div>
+  </details>
+</div>
+
+<div class="veil" id="veil" hidden>
+  <div class="note" id="note" role="dialog" aria-modal="true" aria-labelledby="nDate">
+    <p class="nd" id="nDate"></p>
+    <h3 class="nt" id="nTitle"></h3>
+    <p class="nb" id="nBody"></p>
+    <div class="nact">
+      <button class="btn" id="nNo" type="button"></button>
+      <button class="btn pri" id="nYes" type="button"></button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const YEAR=2027,W=112,H=176;
+const MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const SHORT=['JAN','FÉV','MAR','AVR','MAI','JUN','JUL','AOÛ','SEP','OCT','NOV','DÉC'];
+const SLUG=['janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'];
+const DAYS_IN=[31,28,31,30,31,30,31,31,30,31,30,31];
+const DOW=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const SPECIAL={'01-01':1,'02-14':1,'02-28':1,'07-04':1,'08-13':1,'12-25':1,'12-26':1};
+const pad=n=>String(n).padStart(2,'0');
+const key=(m,d)=>pad(m+1)+'-'+pad(d);
+const iso=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
+const KEYS=[];for(let m=0;m<12;m++)for(let d=1;d<=DAYS_IN[m];d++)KEYS.push(key(m,d));
+const longDate=(m,d)=>DOW[new Date(YEAR,m,d).getDay()]+' '+(d===1?'1er':d)+' '+MONTHS[m]+' '+YEAR;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- date and saved state ---------- */
+const PREVIEW=location.hash==='#essai';
+let fakeToday=YEAR+'-03-14';
+function todayISO(){if(PREVIEW)return fakeToday;const n=new Date();return iso(n.getFullYear(),n.getMonth(),n.getDate())}
+const SKEY='acajou-2027';
+let state={open:{},last:''};
+if(!PREVIEW){try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.open)state={open:s.open,last:s.last||''}}catch(e){}}
+function save(){if(PREVIEW)return;try{localStorage.setItem(SKEY,JSON.stringify(state))}catch(e){}}
+function status(m,d){const t=todayISO(),id=iso(YEAR,m,d);if(state.open[key(m,d)])return 'read';if(id>t)return 'future';return id===t?'today':'pending'}
+const canOpenNew=()=>state.last!==todayISO();
+
+let MSG=null;
+fetch('messages.json').then(r=>r.json()).then(j=>{MSG=j}).catch(()=>{});
+
+/* ---------- tiny pixel helpers ---------- */
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const px=(c,x,y,col,w=1,h=1)=>{c.fillStyle=col;c.fillRect(Math.floor(x),Math.floor(y),w,h)};
+function sprite(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return c.toDataURL()}
+function leafSprite(base,hi,dark,rib,rx,ry){return sprite(13,10,c=>{
+  const cx=6,cy=4.5,inside=(x,y)=>{const a=(x-cx)/rx,b=(y-cy)/ry;return a*a+b*b<=1};
+  for(let y=0;y<10;y++)for(let x=0;x<13;x++){if(!inside(x,y))continue;
+    const edge=!inside(x-1,y)||!inside(x+1,y)||!inside(x,y-1)||!inside(x,y+1);
+    px(c,x,y,edge?dark:((x+y<cx+cy-1)?hi:base))}
+  if(rib)for(let x=Math.round(cx-rx+2);x<=Math.round(cx+rx-2);x++)px(c,x,4,rib)})}
+const IMG={
+  green:leafSprite('#3fa468','#8fe0a6','#1b5a38','#2a7e4d',6.3,4.6),
+  amber:leafSprite('#d9953a','#f7d58a','#8a4a1c','#b8742c',6.3,4.6),
+  bud:leafSprite('#2c4a58','#3f6677','#16303c',null,3.6,3.0)};
+for(const k in IMG){document.documentElement.style.setProperty('--img-'+k,'url('+IMG[k]+')');
+  document.querySelectorAll('.legend i[data-k="'+k+'"]').forEach(i=>{i.style.backgroundImage='url('+IMG[k]+')'})}
+
+/* ---------- tree geometry ---------- */
+const TX=56;
+const months=[...Array(12)].map((_,i)=>{const y=150-i*11,side=i%2?1:-1,reach=26+((i*7)%3)*5;return{i,y,side,ex:TX+side*reach,ey:y-9}});
+function makeLeaves(seed,K,rx,ry){const r=rng(seed),L=[];for(let j=0;j<K;j++){const a=r()*6.283,d=Math.sqrt(r());L.push({ox:Math.round(Math.cos(a)*d*rx),oy:Math.round(Math.sin(a)*d*ry)})}
+  const order=[...Array(K).keys()].sort(()=>r()-.5);L.forEach((l,j)=>{l.r=order[j]});return L.sort((a,b)=>a.oy-b.oy)}
+months.forEach(M=>{M.leaves=makeLeaves(100+M.i*13,18,10,6)});
+const CROWN={x:56,y:12,leaves:makeLeaves(999,30,14,7)};
+const twink=(()=>{const r=rng(31);return[...Array(9)].map(()=>({x:Math.floor(r()*W),y:Math.floor(r()*90),ph:r()*6}))})();
+
+const off=document.createElement('canvas');off.width=W;off.height=H;
+(function buildScene(){
+  const o=off.getContext('2d'),r=rng(7);
+  const SKY=['#0b1230','#0f173a','#141a42','#1a1d4a','#221f52','#2d2258','#3b2860','#4d2d62','#5f3463'];
+  for(let y=0;y<150;y++)px(o,0,y,SKY[Math.min(SKY.length-1,Math.floor(y/150*SKY.length))],W,1);
+  for(let i=0;i<45;i++)px(o,r()*W,r()*100,r()<.2?'#ffffff':'#8f9ae0');
+  for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++){const d=x*x+y*y;if(d<=25)px(o,14+x,10+y,'#f6e9b8');else if(d<=42)px(o,14+x,10+y,'#2a2b66')}
+  [[12,8],[16,12],[13,13]].forEach(p=>px(o,p[0],p[1],'#e0cf94'));
+  for(let x=0;x<W;x++){const hy=Math.round(146+Math.sin(x/11)*3+Math.sin(x/5));px(o,x,hy,'#1c1844',1,H-hy)}
+  for(let x=0;x<W;x++){const gy=Math.round(158+Math.sin(x/7+1.5)*2);px(o,x,gy,'#10142a',1,H-gy);px(o,x,gy,'#245a44');if(r()<.3)px(o,x,gy-1,'#2f7a58')}
+  const tx={};
+  for(let y=22;y<=166;y++){const t=(y-22)/144;let w=Math.round(4+t*7);if(y>155)w+=y-155;
+    const xc=TX+Math.round(Math.sin(y/19)*1.2),x0=xc-Math.floor(w/2);tx[y]=xc;
+    for(let k=0;k<w;k++){const f=k/((w-1)||1);let c=f<.25?'#4a1e14':f>.75?'#9b4a2c':'#7a3320';if(r()<.12)c=f>.5?'#7a3320':'#3b160f';px(o,x0+k,y,c)}}
+  months.forEach(M=>{const x0=tx[M.y],y0=M.y,n=Math.max(Math.abs(M.ex-x0),Math.abs(M.ey-y0));
+    for(let i=0;i<=n;i++){const s=i/n,x=Math.round(x0+(M.ex-x0)*s),y=Math.round(y0+(M.ey-y0)*s-Math.sin(s*Math.PI)*2),w=Math.max(2,Math.round(3*(1-s*.45)));
+      for(let k=0;k<w;k++)px(o,x,y+k,k===0?'#9b4a2c':(k===w-1?'#4e1f14':'#7a3320'))}});
+})();
+
+const PAL={dark:['#1f5a3a','#3f8f5e'],mid:['#2b7a4f','#5fb67f'],amber:['#d9953a','#f7d58a'],bright:['#59d68a','#c8ffd9'],future:['#1d3a46','#31596a']};
+function leaf(c,x,y,p){const b=p[0],h=p[1];px(c,x+1,y,h);px(c,x+2,y,b,2);px(c,x,y+1,b,5);px(c,x+1,y+2,b,3)}
+function cluster(c,cx,cy,leaves,lit,future,attn,t,seed){
+  const K=leaves.length;
+  leaves.forEach((L,j)=>{
+    const sway=still?0:Math.round(Math.sin(t*1.3+seed+L.oy*.4));
+    let p=future?PAL.future:(L.r<lit?PAL.amber:(j%3===0?PAL.mid:PAL.dark));
+    if(attn&&!future&&L.r>=K-3)p=(still||Math.floor(t*2)%2)?PAL.bright:PAL.mid;
+    leaf(c,cx+L.ox-2+sway,cy+L.oy-1,p)});
+  if(attn&&!future&&(still||Math.floor(t*2)%2)){px(c,cx,cy-11,'#fff3a8');px(c,cx-1,cy-10,'#fff3a8',3,1);px(c,cx,cy-9,'#fff3a8')}
+}
+
+/* ---------- seasonal particles ---------- */
+const SEASON=m=>[0,1,11].includes(m)?'snow':[2,3,4].includes(m)?'petals':[5,6,7].includes(m)?'fireflies':'leaves';
+function makeP(n,seed){const r=rng(seed);return[...Array(n)].map(()=>({x:r(),y:r(),v:r(),ph:r()*6.28}))}
+function drawSeason(c,kind,ps,w,h,t){
+  for(const p of ps){const X=p.x*w,Y=p.y*h;
+    if(kind==='snow'){const y=(Y+t*(5+p.v*7))%h,x=(X+Math.sin(t*.7+p.ph)*3+w)%w;px(c,x,y,'#e8f0ff');if(p.v>.8)px(c,x+1,y,'#bcd0ff')}
+    else if(kind==='petals'){const y=(Y+t*(4+p.v*5))%h,x=(X+t*3+Math.sin(t*.9+p.ph)*5)%w;px(c,x,y,'#f6a9bd',2,1)}
+    else if(kind==='fireflies'){const a=Math.sin(t*1.6+p.ph);if(a>0){const x=X+Math.sin(t*.4+p.ph)*8,y=h*.45+Y*.55+Math.cos(t*.3+p.ph)*5;px(c,x,y,a>.6?'#fff3a8':'#e8c64a')}}
+    else{const y=(Y+t*(5+p.v*6))%h,x=(X+Math.sin(t*.8+p.ph)*6+w)%w;px(c,x,y,['#e8a94a','#c2562b','#b8742c'][Math.floor(p.v*3)],2,1)}}
+}
+
+/* ---------- progress per month ---------- */
+let minfo=[],total=0;
+function computeInfo(){
+  total=0;minfo=months.map(M=>{let read=0,attn=false,fut=0;const n=DAYS_IN[M.i];
+    for(let d=1;d<=n;d++){const s=status(M.i,d);if(s==='read')read++;else if(s==='future')fut++;else attn=true}
+    total+=read;return{read,n,attn,future:fut===n}})}
+
+/* ---------- drawing ---------- */
+const tree=$('#tree'),ctx=tree.getContext('2d');tree.width=W;tree.height=H;
+const fx=$('#fx'),fctx=fx.getContext('2d');
+let fxKind='snow',fxP=[],treeP=makeP(40,5);
+function todayMonth(){const t=todayISO();return(t<YEAR+'-01-01'||t>YEAR+'-12-31')?11:parseInt(t.slice(5,7),10)-1}
+function drawTree(t){
+  ctx.drawImage(off,0,0);
+  twink.forEach(s=>{if(still||Math.sin(t*2+s.ph)>.3)px(ctx,s.x,s.y,'#ffffff')});
+  months.forEach(M=>{const f=minfo[M.i];cluster(ctx,M.ex,M.ey,M.leaves,Math.round(f.read/f.n*M.leaves.length),f.future,f.attn,t,M.i)});
+  cluster(ctx,CROWN.x,CROWN.y,CROWN.leaves,Math.round(total/365*CROWN.leaves.length),false,false,t,3);
+  if(!still)drawSeason(ctx,SEASON(todayMonth()),treeP,W,H,t);
+}
+function drawFx(t){fctx.clearRect(0,0,fx.width,fx.height);if(!still)drawSeason(fctx,fxKind,fxP,fx.width,fx.height,t)}
+function paint(t){if(!$('#treeView').hidden)drawTree(t);drawFx(t)}
+let lastT=0;
+function frame(ts){if(ts-lastT>=60){lastT=ts;paint(ts/1000)}requestAnimationFrame(frame)}
+
+function fit(){
+  const cw=Math.min(innerWidth-32,560),S=Math.max(2,Math.min(Math.floor(cw/W),Math.floor(innerHeight*.78/H)));
+  tree.style.width=W*S+'px';tree.style.height=H*S+'px';
+  fx.width=Math.ceil(innerWidth/3);fx.height=Math.ceil(innerHeight/3);
+  fxP=makeP(Math.min(140,Math.round(fx.width*fx.height/700)),9);
+  if(still)paint(0);
+}
+
+/* ---------- pins (month buttons over the tree) ---------- */
+const stage=$('#stage');
+months.forEach(M=>{const b=document.createElement('button');b.type='button';b.className='pin';
+  b.style.left=(M.ex/W*100)+'%';b.style.top=(M.ey/H*100)+'%';b.style.width=(28/W*100)+'%';b.style.height=(24/H*100)+'%';
+  const l=document.createElement('span');l.className='lab';l.textContent=SHORT[M.i];b.append(l);
+  b.addEventListener('click',()=>{location.hash='mois-'+SLUG[M.i]});stage.append(b);M.pin=b});
+
+/* ---------- month view ---------- */
+let cur=-1;
+const el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
+function buildMonth(m){
+  const grid=$('#cal');grid.textContent='';
+  const offset=(new Date(YEAR,m,1).getDay()+6)%7;let week;
+  for(let d=1;d<=DAYS_IN[m];d++){const col=(offset+d-1)%7;
+    if(d===1||col===0){week=el('div','week');grid.append(week);if(d===1)for(let k=0;k<offset;k++)week.append(el('span'))}
+    const b=el('button','day');b.type='button';b.dataset.d=d;if(SPECIAL[key(m,d)])b.dataset.sp='1';
+    const n=el('span');n.textContent=d;b.append(n);week.append(b)}
+}
+function updateMonth(){
+  if(cur<0)return;const m=cur,f=minfo[m];
+  $('#mTitle').textContent=MONTHS[m]+' '+YEAR;
+  $('#mCount').textContent=f.future?'Cette branche s’éveillera bientôt.':f.read+(f.read>1?' mots lus':' mot lu')+' sur '+f.n;
+  document.querySelectorAll('#cal .day').forEach(b=>{const d=+b.dataset.d,s=status(m,d);b.dataset.s=s;
+    if(s==='today'&&canOpenNew())b.dataset.glow='1';else delete b.dataset.glow;
+    b.setAttribute('aria-label',d+' '+MONTHS[m]+(s==='read'?', déjà lu':s==='future'?', pas encore ouvert':', à ouvrir')+(SPECIAL[key(m,d)]?', jour à part':''))});
+  const p=$('#prevM'),n=$('#nextM');
+  p.hidden=m===0;n.hidden=m===11;
+  if(m>0)p.textContent='‹ '+MONTHS[m-1];if(m<11)n.textContent=MONTHS[m+1]+' ›';
+}
+function refresh(){
+  computeInfo();
+  months.forEach(M=>{const f=minfo[M.i];M.pin.toggleAttribute('data-attn',f.attn&&!f.future);
+    M.pin.setAttribute('aria-label',MONTHS[M.i]+' : '+f.read+' mots lus sur '+f.n+(f.attn&&!f.future?', une feuille t’attend':''));
+    M.pin.title=f.read+' / '+f.n});
+  const t=todayISO();let sub;
+  if(t<YEAR+'-01-01')sub='Il s’éveille le 1er janvier 2027. Une feuille s’ouvrira chaque jour.';
+  else if(total===365)sub='Les 365 mots sont lus. Merci d’avoir fait cette année avec moi.';
+  else{const any=minfo.some(f=>f.attn);
+    sub=total+' mots lus sur 365'+(canOpenNew()?(any?' · Une feuille t’attend.':' · Tu es à jour.'):' · Reviens demain pour le suivant.')}
+  $('#sub').textContent=sub;
+  if(PREVIEW)$('#pd').textContent=longDate(+fakeToday.slice(5,7)-1,+fakeToday.slice(8,10))+(fakeToday.slice(0,4)!==String(YEAR)?' '+fakeToday.slice(0,4):'');
+  updateMonth();if(still)paint(0);
+}
+
+/* ---------- routing ---------- */
+function route(){
+  const h=location.hash.slice(1),m=SLUG.findIndex(s=>'mois-'+s===h);
+  if(m>=0){cur=m;buildMonth(m);$('#treeView').hidden=true;$('#monthView').hidden=false;fxKind=SEASON(m);refresh();scrollTo(0,0);$('#mTitle').focus({preventScroll:true})}
+  else{const was=cur;cur=-1;$('#treeView').hidden=false;$('#monthView').hidden=true;fxKind=SEASON(todayMonth());refresh();if(was>=0)months[was].pin.focus({preventScroll:true})}
+}
+addEventListener('hashchange',route);
+$('#back').onclick=()=>{location.hash=''};
+$('#prevM').onclick=()=>{location.hash='mois-'+SLUG[cur-1]};
+$('#nextM').onclick=()=>{location.hash='mois-'+SLUG[cur+1]};
+
+/* ---------- letters ---------- */
+let toastT,lastFocus=null,veilMode='',veilTarget=null;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3600)}
+function showVeil(mode,date,title,body,no,yes){
+  veilMode=mode;lastFocus=document.activeElement;
+  $('#nDate').textContent=date;$('#nTitle').textContent=title;$('#nBody').textContent=body;
+  const nb=$('#nNo');nb.hidden=!no;nb.textContent=no||'';$('#nYes').textContent=yes;
+  $('#veil').hidden=false;$('#note').scrollTop=0;$('#nYes').focus()}
+function closeVeil(){$('#veil').hidden=true;veilMode='';veilTarget=null;if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
+function showRead(m,d){const k=key(m,d),msg=MSG&&MSG[k];
+  showVeil('read',longDate(m,d),msg&&msg.t||'',msg?msg.m:'Ce mot n’a pas pu se charger. Vérifie ta connexion et rouvre la feuille.','', 'Fermer')}
+function askOpen(m,d){veilTarget=[m,d];
+  showVeil('ask','Feuille du '+longDate(m,d),'Ouvrir cette feuille ?','Tu peux ouvrir un seul nouveau mot par jour. Une fois ouverte, cette feuille sera ton mot d’aujourd’hui, et tu pourras la relire quand tu veux.','Pas maintenant','Ouvrir la feuille')}
+function onLeaf(m,d){
+  const s=status(m,d);
+  if(s==='read')return showRead(m,d);
+  if(s==='future')return toast('Cette feuille s’ouvrira le '+longDate(m,d)+'.');
+  if(!canOpenNew())return toast('Tu as déjà ouvert un nouveau mot aujourd’hui. Le prochain t’attend demain.');
+  askOpen(m,d)}
+$('#cal').addEventListener('click',e=>{const b=e.target.closest('.day');if(b)onLeaf(cur,+b.dataset.d)});
+$('#nNo').onclick=closeVeil;
+$('#nYes').onclick=()=>{
+  if(veilMode==='ask'){const[m,d]=veilTarget,k=key(m,d);
+    if(!MSG||!MSG[k]){toast('Le mot se charge encore, réessaie dans un instant.');return}
+    state.open[k]=1;state.last=todayISO();save();veilMode='';refresh();showRead(m,d)}
+  else closeVeil()};
+$('#veil').addEventListener('click',e=>{if(e.target.id==='veil')closeVeil()});
+addEventListener('keydown',e=>{
+  if($('#veil').hidden)return;
+  if(e.key==='Escape'){closeVeil();return}
+  if(e.key==='Tab'){const f=[...document.querySelectorAll('#note button')].filter(b=>!b.hidden);if(!f.length)return;
+    const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
+
+/* ---------- code to move between devices ---------- */
+function makeCode(){let bits=KEYS.map(k=>state.open[k]?1:0).join('').padEnd(368,'0'),hex='';
+  for(let i=0;i<368;i+=4)hex+=parseInt(bits.slice(i,i+4),2).toString(16);
+  return'A27-'+(state.last||'00000000').replace(/-/g,'')+'-'+hex}
+function readCode(c){const m=/^A27-(\d{8})-([0-9a-f]{92})$/.exec((c||'').trim());if(!m)return null;
+  let bits='';for(const ch of m[2])bits+=parseInt(ch,16).toString(2).padStart(4,'0');
+  return{last:m[1]==='00000000'?'':m[1].replace(/(\d{4})(\d{2})(\d{2})/,'$1-$2-$3'),open:KEYS.filter((k,i)=>bits[i]==='1')}}
+$('#copyCode').onclick=async()=>{const code=makeCode();
+  try{await navigator.clipboard.writeText(code);toast('Code copié. Colle-le sur l’autre appareil.')}
+  catch(e){const i=$('#codeIn');i.value=code;i.select();toast('Copie le code qui vient d’apparaître dans la case.')}};
+$('#importCode').onclick=()=>{const r=readCode($('#codeIn').value);
+  if(!r){toast('Ce code n’est pas reconnu. Vérifie qu’il est complet.');return}
+  r.open.forEach(k=>{state.open[k]=1});if(r.last>state.last)state.last=r.last;
+  save();$('#codeIn').value='';refresh();toast('Ton arbre est à jour.')};
+
+/* ---------- preview mode ---------- */
+if(PREVIEW){$('#prev').hidden=false;
+  $('#pNext').onclick=()=>{const[y,m,d]=fakeToday.split('-').map(Number),dt=new Date(Date.UTC(y,m-1,d+1));
+    fakeToday=dt.getUTCFullYear()+'-'+pad(dt.getUTCMonth()+1)+'-'+pad(dt.getUTCDate());refresh()};
+  $('#pReset').onclick=()=>{state={open:{},last:''};fakeToday=YEAR+'-03-14';refresh()}}
+
+addEventListener('resize',fit);
+fit();route();
+if(!still)requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
